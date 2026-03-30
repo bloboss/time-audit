@@ -1,0 +1,24 @@
+[package]
+name = "monitor-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "monitor"
+path = "src/main.rs"
+
+[dependencies]
+monitor-core = { path = "../monitor-core" }
+monitor-proto = { path = "../monitor-proto" }
+
+chrono.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+prost.workspace = true
+anyhow.workspace = true
+
+serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }
+tabled = "0.17"
+tower = "0.5"
+hyper-util = { version = "0.1", features = ["tokio"] }

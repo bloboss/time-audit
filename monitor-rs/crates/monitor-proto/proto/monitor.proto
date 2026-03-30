@@ -1,0 +1,247 @@
+syntax = "proto3";
+package monitor;
+
+import "google/protobuf/timestamp.proto";
+
+// === Core service ===
+
+service Monitor {
+    // Health
+    rpc Ping(PingRequest) returns (PingResponse);
+
+    // Time tracking
+    rpc Start(StartRequest) returns (EntryResponse);
+    rpc Stop(StopRequest) returns (EntryResponse);
+    rpc Switch(SwitchRequest) returns (SwitchResponse);
+    rpc Status(StatusRequest) returns (StatusResponse);
+    rpc Cancel(CancelRequest) returns (CancelResponse);
+    rpc Log(LogRequest) returns (LogResponse);
+    rpc AddEntry(AddEntryRequest) returns (EntryResponse);
+    rpc DeleteEntry(DeleteEntryRequest) returns (DeleteResponse);
+
+    // Task inference
+    rpc Teach(TeachRequest) returns (TeachResponse);
+    rpc GetSuggestion(SuggestionRequest) returns (SuggestionResponse);
+
+    // Rule management
+    rpc ListRules(ListRulesRequest) returns (ListRulesResponse);
+    rpc AddRule(AddRuleRequest) returns (RuleResponse);
+    rpc DeleteRule(DeleteRuleRequest) returns (DeleteResponse);
+
+    // Reports
+    rpc Summary(SummaryRequest) returns (SummaryResponse);
+
+    // Daemon control
+    rpc Shutdown(ShutdownRequest) returns (ShutdownResponse);
+    rpc Reload(ReloadRequest) returns (ReloadResponse);
+}
+
+// === Messages ===
+
+// Health
+message PingRequest {}
+message PingResponse {
+    string timestamp = 1;
+}
+
+// Time tracking
+message StartRequest {
+    string task_name = 1;
+    optional string project = 2;
+    optional string category = 3;
+    repeated string tags = 4;
+}
+
+message StopRequest {
+    optional string notes = 1;
+}
+
+message SwitchRequest {
+    string task_name = 1;
+    optional string project = 2;
+    optional string category = 3;
+    repeated string tags = 4;
+}
+
+message SwitchResponse {
+    Entry stopped = 1;
+    Entry started = 2;
+}
+
+message StatusRequest {
+    bool verbose = 1;
+}
+
+message StatusResponse {
+    bool tracking = 1;
+    optional Entry current_entry = 2;
+    optional DaemonInfo daemon_info = 3;
+}
+
+message DaemonInfo {
+    int64 pid = 1;
+    string uptime = 2;
+    bool wayland_connected = 3;
+    optional string current_app_id = 4;
+    optional string current_window_title = 5;
+    int64 window_events_count = 6;
+    int64 rules_count = 7;
+}
+
+message CancelRequest {}
+message CancelResponse {
+    bool was_tracking = 1;
+}
+
+message LogRequest {
+    int32 limit = 1;
+    optional string from_date = 2;
+    optional string to_date = 3;
+    optional string project = 4;
+    optional string category = 5;
+}
+
+message LogResponse {
+    repeated Entry entries = 1;
+}
+
+message AddEntryRequest {
+    string task_name = 1;
+    string start_time = 2;
+    string end_time = 3;
+    optional string project = 4;
+    optional string category = 5;
+    repeated string tags = 6;
+    optional string notes = 7;
+}
+
+message DeleteEntryRequest {
+    string id = 1;
+}
+
+message DeleteResponse {
+    bool deleted = 1;
+}
+
+message EntryResponse {
+    Entry entry = 1;
+}
+
+message Entry {
+    string id = 1;
+    string start_time = 2;
+    optional string end_time = 3;
+    string task_name = 4;
+    optional string project = 5;
+    optional string category = 6;
+    repeated string tags = 7;
+    optional string notes = 8;
+    optional string app_id = 9;
+    optional string window_title = 10;
+    int64 idle_seconds = 11;
+    bool manual_entry = 12;
+    bool auto_tracked = 13;
+    optional string rule_id = 14;
+    optional int64 duration_seconds = 15;
+    string created_at = 16;
+    string updated_at = 17;
+}
+
+// Task inference
+message TeachRequest {
+    bool was_task_switch = 1;
+}
+
+message TeachResponse {
+    bool recorded = 1;
+    string message = 2;
+}
+
+message SuggestionRequest {}
+message SuggestionResponse {
+    optional string suggested_task = 1;
+    optional string suggested_project = 2;
+    double confidence = 3;
+    string current_app_id = 4;
+}
+
+// Rules
+message ListRulesRequest {
+    bool enabled_only = 1;
+}
+
+message ListRulesResponse {
+    repeated Rule rules = 1;
+}
+
+message AddRuleRequest {
+    string pattern = 1;
+    string task_name = 2;
+    optional string title_pattern = 3;
+    optional string project = 4;
+    optional string category = 5;
+    repeated string tags = 6;
+}
+
+message RuleResponse {
+    Rule rule = 1;
+}
+
+message DeleteRuleRequest {
+    string id = 1;
+}
+
+message Rule {
+    string id = 1;
+    string pattern = 2;
+    optional string title_pattern = 3;
+    string task_name = 4;
+    optional string project = 5;
+    optional string category = 6;
+    repeated string tags = 7;
+    bool enabled = 8;
+    bool learned = 9;
+    double confidence = 10;
+    int64 match_count = 11;
+    string created_at = 12;
+}
+
+// Reports
+message SummaryRequest {
+    optional string from_date = 1;
+    optional string to_date = 2;
+    optional string project = 3;
+}
+
+message SummaryResponse {
+    int64 total_seconds = 1;
+    int64 active_seconds = 2;
+    int64 idle_seconds = 3;
+    int32 entry_count = 4;
+    repeated TaskSummary by_task = 5;
+    repeated ProjectSummary by_project = 6;
+}
+
+message TaskSummary {
+    string task_name = 1;
+    int64 total_seconds = 2;
+    int32 entry_count = 3;
+}
+
+message ProjectSummary {
+    string project = 1;
+    int64 total_seconds = 2;
+    int32 entry_count = 3;
+}
+
+// Daemon control
+message ShutdownRequest {}
+message ShutdownResponse {
+    bool shutting_down = 1;
+}
+
+message ReloadRequest {}
+message ReloadResponse {
+    bool reloaded = 1;
+    optional string error = 2;
+}
