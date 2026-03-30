@@ -1,0 +1,24 @@
+# monitor-rs configuration
+# Place this at ~/.config/monitor-rs/config.toml
+
+[general]
+# data_dir = "~/.local/share/monitor-rs"
+# timezone = "local"
+
+[wayland]
+enabled = true
+
+[idle]
+enabled = true
+threshold_seconds = 300       # 5 minutes
+action = "auto_stop"          # auto_stop | prompt | continue
+
+[inference]
+enabled = true
+context_window_seconds = 300  # Look back 5 min for co-occurrence
+switch_threshold = 0.3        # Score below this = likely task switch
+
+[daemon]
+# socket_path = "/run/user/1000/monitor-rs.sock"
+# pid_path = "/run/user/1000/monitor-rs.pid"
+log_level = "info"
